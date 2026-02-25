@@ -1,0 +1,10 @@
+services:
+  reapin:
+    build: .
+    container_name: reapin
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./reapin-data/downloads:/opt/reapin/downloads
+      - ./reapin-data/import:/opt/reapin/import
