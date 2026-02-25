@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reapin</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #00ffaa;
+      --accent-dim: rgba(0,255,170,0.12);
+      --text: #e2e2ef;
+      --muted: #5a5a7a;
+      --danger: #ff4466;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(0,255,170,0.05) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 100%, rgba(0,100,255,0.04) 0%, transparent 50%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+    }
+
+    header h1 span {
+      color: var(--accent);
+    }
+
+    header p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .button-row button {
+      flex: 1;
+    }
+
+    input[type="url"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="url"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    input[type="url"]::placeholder { color: var(--muted); }
+
+    button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 28px;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .terminal-wrap {
+      margin-top: 24px;
+      display: none;
+    }
+
+    .terminal-wrap.visible { display: block; }
+
+    .terminal-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1s ease infinite;
+    }
+
+    .dot.done { background: var(--muted); animation: none; }
+    .dot.error { background: var(--danger); animation: none; }
+
+    #output {
+      background: #080810;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #c8c8e0;
+      min-height: 180px;
+      max-height: 480px;
+      overflow-y: auto;
+      white-space: pre;
+      word-break: break-all;
+      margin: 0;
+    }
+
+    #output::-webkit-scrollbar { width: 6px; }
+    #output::-webkit-scrollbar-track { background: transparent; }
+    #output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .line-new { color: var(--accent); }
+    .line-err  { color: var(--danger); }
+
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: none; } }
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(20px);  } to { opacity:1; transform: none; } }
+    @keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Rea<span>pin</span></h1>
+  <p>// paste a url · watch it execute</p>
+</header>
+
+<div class="card">
+  <form id="runForm">
+    <div class="input-row">
+      <input type="url" name="url" id="urlInput" placeholder="https://example.com" required autocomplete="off"/>
+      <button type="submit" id="runBtn">Run →</button>
+    </div>
+    <div class="button-row">
+      <button type="button" id="importBtn">Import</button>
+      <button type="button" id="deleteBtn">Delete</button>
+    </div>
+  </form>
+
+  <div class="terminal-wrap" id="terminalWrap">
+    <div class="terminal-label">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">running</span>
+    </div>
+    <pre id="output"></pre>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('runForm');
+  const output = document.getElementById('output');
+  const terminalWrap = document.getElementById('terminalWrap');
+  const runBtn = document.getElementById('runBtn');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
+
+    output.textContent = '';
+    terminalWrap.classList.add('visible');
+    runBtn.disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'running';
+
+    const formData = new FormData();
+    formData.append('url', url);
+
+    try {
+      const response = await fetch('/run', { method: 'POST', body: formData });
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        output.textContent += decoder.decode(value, { stream: true });
+        output.scrollTop = output.scrollHeight;
+      }
+    } catch (err) {
+      output.textContent += `\n[error: ${err.message}]`;
+    }
+
+    statusDot.className = 'dot done';
+    statusText.textContent = 'finished';
+    runBtn.disabled = false;
+  });
+
+  document.getElementById('importBtn').addEventListener('click', async () => {
+    output.textContent = '';
+    terminalWrap.classList.add('visible');
+    document.getElementById('importBtn').disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'importing';
+
+    try {
+      const response = await fetch('/import', { method: 'POST' });
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        output.textContent += decoder.decode(value, { stream: true });
+        output.scrollTop = output.scrollHeight;
+      }
+    } catch (err) {
+      output.textContent += `\n[error: ${err.message}]`;
+    }
+
+    statusDot.className = 'dot done';
+    statusText.textContent = 'finished';
+    document.getElementById('importBtn').disabled = false;
+  });
+</script>
+</body>
+</html>
