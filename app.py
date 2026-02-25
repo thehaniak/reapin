@@ -4,6 +4,7 @@ from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.requests import Request
+from config_loader import get_downloads_dir, get_beets_config_file, get_beets_extra_params
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
@@ -18,7 +19,7 @@ async def index(request: Request):
 async def run(url: str = Form(...)):
     async def stream_output():
         process = await asyncio.create_subprocess_exec(
-            sys.executable, "main.py", url,
+            sys.executable, "downloader/main.py", url,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
         )
@@ -33,7 +34,7 @@ async def run(url: str = Form(...)):
 async def import_music():
     async def stream_output():
         process = await asyncio.create_subprocess_exec(
-            "beet", "-c", "/opt/reapin/config.yaml", "import",
+            "beet", "-c", str(get_beets_config_file()), str(get_beets_extra_params()), "import", str(get_downloads_dir()),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
         )
