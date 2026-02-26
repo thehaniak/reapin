@@ -123,6 +123,11 @@
     button:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
     button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
+    .button-row button {
+      font-size: 0.75rem;
+      padding: 10px 16px;
+    }
+
     .terminal-wrap {
       margin-top: 24px;
       display: none;
@@ -164,14 +169,33 @@
       min-height: 180px;
       max-height: 480px;
       overflow-y: auto;
-      white-space: pre;
-      word-break: break-all;
+      white-space: pre-wrap;
+      word-wrap: break-word;
       margin: 0;
     }
 
     #output::-webkit-scrollbar { width: 6px; }
     #output::-webkit-scrollbar-track { background: transparent; }
     #output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ANSI Color Classes */
+    .ansi-reset { color: #c8c8e0; }
+    .ansi-bold { font-weight: bold; }
+    .ansi-dim { opacity: 0.6; }
+    .ansi-black { color: #1e1e2e; }
+    .ansi-red { color: #ff4466; }
+    .ansi-green { color: #00ffaa; }
+    .ansi-yellow { color: #ffcc00; }
+    .ansi-blue { color: #00ccff; }
+    .ansi-magenta { color: #ff00ff; }
+    .ansi-cyan { color: #00ffff; }
+    .ansi-white { color: #e2e2ef; }
+    .ansi-gray { color: #5a5a7a; }
+
+    .ansi-bg-red { background-color: #ff4466; }
+    .ansi-bg-green { background-color: #00ffaa; }
+    .ansi-bg-yellow { background-color: #ffcc00; }
+    .ansi-bg-blue { background-color: #00ccff; }
 
     .line-new { color: var(--accent); }
     .line-err  { color: var(--danger); }
@@ -199,6 +223,7 @@
       <button type="button" id="importBtn">Import</button>
       <button type="button" id="listImportsBtn">List Imports</button>
       <button type="button" id="deleteBtn">Delete Downloads</button>
+      <button type="button" id="deleteDatabaseBtn">Delete Database</button>
     </div>
   </form>
 
@@ -219,12 +244,78 @@
   const statusDot = document.getElementById('statusDot');
   const statusText = document.getElementById('statusText');
 
+  /**
+   * Parse ANSI escape codes and convert to HTML spans with CSS classes
+   */
+  function ansiToHtml(text) {
+    // ANSI color code mapping (without the 'm' suffix since regex captures only the code part)
+    const ansiMap = {
+      '1;30': 'ansi-bold ansi-black',
+      '30': 'ansi-black',
+      '1;31': 'ansi-bold ansi-red',
+      '31': 'ansi-red',
+      '1;32': 'ansi-bold ansi-green',
+      '32': 'ansi-green',
+      '1;33': 'ansi-bold ansi-yellow',
+      '33': 'ansi-yellow',
+      '1;34': 'ansi-bold ansi-blue',
+      '34': 'ansi-blue',
+      '1;35': 'ansi-bold ansi-magenta',
+      '35': 'ansi-magenta',
+      '1;36': 'ansi-bold ansi-cyan',
+      '36': 'ansi-cyan',
+      '1;37': 'ansi-bold ansi-white',
+      '37': 'ansi-white',
+      '2': 'ansi-dim',
+      '1': 'ansi-bold',
+      '0': 'ansi-reset',
+      '39;49;00': 'ansi-reset',
+      '39;49m': 'ansi-reset',  // Alternative reset code
+    };
+
+    // Escape HTML special characters
+    text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // Replace ANSI codes with spans
+    let result = '';
+    let lastIndex = 0;
+    const regex = /\x1b\[([^m]+)m/g;
+    let match;
+
+    while ((match = regex.exec(text)) !== null) {
+      // Add text before this code
+      result += text.slice(lastIndex, match.index);
+
+      const code = match[1];
+      const className = ansiMap[code] || 'ansi-reset';
+      result += `<span class="${className}">`;
+
+      lastIndex = match.index + match[0].length;
+    }
+
+    // Add remaining text
+    result += text.slice(lastIndex);
+
+    // Close any remaining open span
+    if (result.includes('<span')) {
+      result += '</span>';
+    }
+
+    return result;
+  }
+
+  function appendAnsiText(element, text) {
+    const span = document.createElement('span');
+    span.innerHTML = ansiToHtml(text);
+    element.appendChild(span);
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const url = document.getElementById('urlInput').value.trim();
     if (!url) return;
 
-    output.textContent = '';
+    output.innerHTML = '';
     terminalWrap.classList.add('visible');
     runBtn.disabled = true;
     statusDot.className = 'dot';
@@ -241,11 +332,15 @@
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        output.textContent += decoder.decode(value, { stream: true });
+        const text = decoder.decode(value, { stream: true });
+        appendAnsiText(output, text);
         output.scrollTop = output.scrollHeight;
       }
     } catch (err) {
-      output.textContent += `\n[error: ${err.message}]`;
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `\n[error: ${err.message}]`;
+      output.appendChild(errorSpan);
     }
 
     statusDot.className = 'dot done';
@@ -254,7 +349,7 @@
   });
 
   document.getElementById('importBtn').addEventListener('click', async () => {
-    output.textContent = '';
+    output.innerHTML = '';
     terminalWrap.classList.add('visible');
     document.getElementById('importBtn').disabled = true;
     statusDot.className = 'dot';
@@ -268,11 +363,15 @@
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        output.textContent += decoder.decode(value, { stream: true });
+        const text = decoder.decode(value, { stream: true });
+        appendAnsiText(output, text);
         output.scrollTop = output.scrollHeight;
       }
     } catch (err) {
-      output.textContent += `\n[error: ${err.message}]`;
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `\n[error: ${err.message}]`;
+      output.appendChild(errorSpan);
     }
 
     statusDot.className = 'dot done';
@@ -281,7 +380,7 @@
   });
 
   document.getElementById('listBtn').addEventListener('click', async () => {
-    output.textContent = '';
+    output.innerHTML = '';
     terminalWrap.classList.add('visible');
     document.getElementById('listBtn').disabled = true;
     statusDot.className = 'dot';
@@ -296,12 +395,18 @@
         statusDot.className = 'dot done';
         statusText.textContent = 'finished';
       } else {
-        output.textContent = `[error: ${data.message}]`;
+        const errorSpan = document.createElement('span');
+        errorSpan.className = 'ansi-red';
+        errorSpan.textContent = `[error: ${data.message}]`;
+        output.appendChild(errorSpan);
         statusDot.className = 'dot error';
         statusText.textContent = 'error';
       }
     } catch (err) {
-      output.textContent = `[error: ${err.message}]`;
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `[error: ${err.message}]`;
+      output.appendChild(errorSpan);
       statusDot.className = 'dot error';
       statusText.textContent = 'error';
     }
@@ -310,7 +415,7 @@
   });
 
   document.getElementById('listImportsBtn').addEventListener('click', async () => {
-    output.textContent = '';
+    output.innerHTML = '';
     terminalWrap.classList.add('visible');
     document.getElementById('listImportsBtn').disabled = true;
     statusDot.className = 'dot';
@@ -325,12 +430,18 @@
         statusDot.className = 'dot done';
         statusText.textContent = 'finished';
       } else {
-        output.textContent = `[error: ${data.message}]`;
+        const errorSpan = document.createElement('span');
+        errorSpan.className = 'ansi-red';
+        errorSpan.textContent = `[error: ${data.message}]`;
+        output.appendChild(errorSpan);
         statusDot.className = 'dot error';
         statusText.textContent = 'error';
       }
     } catch (err) {
-      output.textContent = `[error: ${err.message}]`;
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `[error: ${err.message}]`;
+      output.appendChild(errorSpan);
       statusDot.className = 'dot error';
       statusText.textContent = 'error';
     }
@@ -341,7 +452,7 @@
   document.getElementById('deleteBtn').addEventListener('click', async () => {
     if (!confirm('Are you sure you want to delete all downloads?')) return;
 
-    output.textContent = '';
+    output.innerHTML = '';
     terminalWrap.classList.add('visible');
     document.getElementById('deleteBtn').disabled = true;
     statusDot.className = 'dot';
@@ -352,21 +463,70 @@
       const data = await response.json();
 
       if (data.status === 'success') {
-        output.textContent = 'All downloads deleted successfully.';
+        const successSpan = document.createElement('span');
+        successSpan.className = 'ansi-green';
+        successSpan.textContent = 'All downloads deleted successfully.';
+        output.appendChild(successSpan);
         statusDot.className = 'dot done';
         statusText.textContent = 'finished';
       } else {
-        output.textContent = `[error: ${data.message}]`;
+        const errorSpan = document.createElement('span');
+        errorSpan.className = 'ansi-red';
+        errorSpan.textContent = `[error: ${data.message}]`;
+        output.appendChild(errorSpan);
         statusDot.className = 'dot error';
         statusText.textContent = 'error';
       }
     } catch (err) {
-      output.textContent = `[error: ${err.message}]`;
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `[error: ${err.message}]`;
+      output.appendChild(errorSpan);
       statusDot.className = 'dot error';
       statusText.textContent = 'error';
     }
 
     document.getElementById('deleteBtn').disabled = false;
+  });
+
+  document.getElementById('deleteDatabaseBtn').addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to delete the database? This will reset your library.')) return;
+
+    output.innerHTML = '';
+    terminalWrap.classList.add('visible');
+    document.getElementById('deleteDatabaseBtn').disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'deleting';
+
+    try {
+      const response = await fetch('/delete-database', { method: 'POST' });
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        const successSpan = document.createElement('span');
+        successSpan.className = 'ansi-green';
+        successSpan.textContent = 'Database deleted successfully.';
+        output.appendChild(successSpan);
+        statusDot.className = 'dot done';
+        statusText.textContent = 'finished';
+      } else {
+        const errorSpan = document.createElement('span');
+        errorSpan.className = 'ansi-red';
+        errorSpan.textContent = `[error: ${data.message}]`;
+        output.appendChild(errorSpan);
+        statusDot.className = 'dot error';
+        statusText.textContent = 'error';
+      }
+    } catch (err) {
+      const errorSpan = document.createElement('span');
+      errorSpan.className = 'ansi-red';
+      errorSpan.textContent = `[error: ${err.message}]`;
+      output.appendChild(errorSpan);
+      statusDot.className = 'dot error';
+      statusText.textContent = 'error';
+    }
+
+    document.getElementById('deleteDatabaseBtn').disabled = false;
   });
 </script>
 </body>

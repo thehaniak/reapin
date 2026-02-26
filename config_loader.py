@@ -2,6 +2,7 @@
 
 import configparser
 from pathlib import Path
+import yaml
 
 # Find the config file - look in the same directory as this module, or at the repo root
 CONFIG_FILE = Path(__file__).parent / "reapin.conf"
@@ -36,3 +37,17 @@ def get_beets_extra_params() -> str:
     """Get the beets extra parameters."""
     config = load_config()
     return config.get("beets", "extra_params", fallback="")
+
+def get_beets_database() -> Path:
+    """Get the beets database file path from the beets config."""
+    beets_config_path = get_beets_config_file()
+    try:
+        with open(beets_config_path, 'r') as f:
+            config = yaml.safe_load(f)
+            # Extract library path from import section
+            if config and 'import' in config and 'library' in config['import']:
+                return Path(config['import']['library'])
+    except Exception:
+        pass
+    # Fallback to default path
+    return Path("/opt/reapin/data/musiclibrary.db")
