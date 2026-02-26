@@ -128,6 +128,10 @@
       padding: 10px 16px;
     }
 
+    #deleteBtn, #deleteDatabaseBtn {
+      background: var(--danger);
+    }
+
     .terminal-wrap {
       margin-top: 24px;
       display: none;
@@ -221,7 +225,7 @@
     <div class="button-row">
       <button type="button" id="listBtn">List Downloads</button>
       <button type="button" id="importBtn">Import</button>
-      <button type="button" id="listImportsBtn">List Imports</button>
+      <button type="button" id="viewLibraryBtn">View Library</button>
       <button type="button" id="deleteBtn">Delete Downloads</button>
       <button type="button" id="deleteDatabaseBtn">Delete Database</button>
     </div>
@@ -414,10 +418,10 @@
     document.getElementById('listBtn').disabled = false;
   });
 
-  document.getElementById('listImportsBtn').addEventListener('click', async () => {
+  document.getElementById('viewLibraryBtn').addEventListener('click', async () => {
     output.innerHTML = '';
     terminalWrap.classList.add('visible');
-    document.getElementById('listImportsBtn').disabled = true;
+    document.getElementById('viewLibraryBtn').disabled = true;
     statusDot.className = 'dot';
     statusText.textContent = 'listing';
 
@@ -446,7 +450,7 @@
       statusText.textContent = 'error';
     }
 
-    document.getElementById('listImportsBtn').disabled = false;
+    document.getElementById('viewLibraryBtn').disabled = false;
   });
 
   document.getElementById('deleteBtn').addEventListener('click', async () => {

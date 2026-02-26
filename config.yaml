@@ -1,15 +1,14 @@
+directory: /opt/reapin/import
+library: /opt/reapin/data/musiclibrary.db
 import:
-  directory: /opt/reapin/import
-  library: /opt/reapin/data/musiclibrary.db
   incremental: yes
   incremental_list: yes
   quiet: yes
   quiet_fallback: asis
   default_action: asis
   duplicate_action: skip
-  none_rec_action: none
+  none_rec_action: asis
   timid: no
-  import_write: yes
   bell: no
   match:
       ignored: missing_tracks unmatched_tracks

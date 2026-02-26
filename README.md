@@ -7,7 +7,7 @@ A web-based music downloader and library manager with a modern, intuitive interf
 - **URL-Based Downloads**: Paste a URL and download music directly from the web
 - **Tree View Browsing**:
   - **List Downloads**: View downloaded files organized in a tree structure with file counts
-  - **List Imports**: View imported and organized music in your library
+  - **View Library**: Browse your imported and organized music collection
 - **Automated Music Import**: Automatically tag and organize downloaded music using Beets
 - **Library Management**: Delete downloads or reset your entire music database
 - **Persistent Storage**: All data persists on your host filesystem via Docker volumes
@@ -72,7 +72,7 @@ A web-based music downloader and library manager with a modern, intuitive interf
 
 ### Viewing Your Library
 - **List Downloads** - See all downloaded but not yet imported files
-- **List Imports** - See your organized music library with file counts per artist/album
+- **View Library** - Browse your organized music library with file counts per artist/album
 
 ### Importing to Library
 1. After downloads are complete, click **Import**
@@ -116,7 +116,7 @@ The music library database is stored at `./reapin-data/musiclibrary.db` on your 
                ├─── Download ─────────────────────┐
                ├─── Import (Beets) ────────────────┤
                ├─── List Downloads ────────────────┼──> FastAPI Backend
-               ├─── List Imports ──────────────────┤
+               ├─── View Library ──────────────────┤
                ├─── Delete Downloads ──────────────┤
                └─── Delete Database ───────────────┘
                                     │
