@@ -171,11 +171,13 @@
       line-height: 1.7;
       color: #c8c8e0;
       min-height: 180px;
-      max-height: 480px;
+      overflow-x: hidden;
       overflow-y: auto;
       white-space: pre-wrap;
       word-wrap: break-word;
       margin: 0;
+      mask-image: none;
+      -webkit-mask-image: none;
     }
 
     #output::-webkit-scrollbar { width: 6px; }
@@ -183,9 +185,9 @@
     #output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
     /* ANSI Color Classes */
-    .ansi-reset { color: #c8c8e0; }
+    .ansi-reset { color: #c8c8e0; opacity: 1; }
     .ansi-bold { font-weight: bold; }
-    .ansi-dim { opacity: 0.6; }
+    /* .ansi-dim { opacity: 0.6; } */
     .ansi-black { color: #1e1e2e; }
     .ansi-red { color: #ff4466; }
     .ansi-green { color: #00ffaa; }
