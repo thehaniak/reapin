@@ -8,3 +8,5 @@ services:
     volumes:
       - ./reapin-data/downloads:/opt/reapin/downloads
       - ./reapin-data/import:/opt/reapin/import
+      - ./reapin.conf:/opt/reapin/config/reapin.conf
+      - ./config.yaml:/opt/reapin/config/beets/config.yaml

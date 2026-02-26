@@ -3,8 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # Install system dependencies for beets
-RUN apt-get update && apt-get install -y \
-    beets \
+RUN apt-get update && apt-get install -y beets \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies
@@ -17,6 +16,7 @@ RUN mkdir -p /opt/reapin/downloads /opt/reapin/import /opt/reapin/config/beets
 
 # Copy app files
 COPY *.py .
+COPY downloader/ downloader/
 COPY templates/ templates/
 COPY config.yaml /opt/reapin/config/beets
 

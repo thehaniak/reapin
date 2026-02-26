@@ -192,11 +192,11 @@
   <form id="runForm">
     <div class="input-row">
       <input type="url" name="url" id="urlInput" placeholder="https://example.com" required autocomplete="off"/>
-      <button type="submit" id="runBtn">Run →</button>
+      <button type="submit" id="runBtn">Download →</button>
     </div>
     <div class="button-row">
       <button type="button" id="importBtn">Import</button>
-      <button type="button" id="deleteBtn">Delete</button>
+      <button type="button" id="deleteBtn">Delete Downloads</button>
     </div>
   </form>
 
@@ -276,6 +276,37 @@
     statusDot.className = 'dot done';
     statusText.textContent = 'finished';
     document.getElementById('importBtn').disabled = false;
+  });
+
+  document.getElementById('deleteBtn').addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to delete all downloads?')) return;
+
+    output.textContent = '';
+    terminalWrap.classList.add('visible');
+    document.getElementById('deleteBtn').disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'deleting';
+
+    try {
+      const response = await fetch('/delete', { method: 'POST' });
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        output.textContent = 'All downloads deleted successfully.';
+        statusDot.className = 'dot done';
+        statusText.textContent = 'finished';
+      } else {
+        output.textContent = `[error: ${data.message}]`;
+        statusDot.className = 'dot error';
+        statusText.textContent = 'error';
+      }
+    } catch (err) {
+      output.textContent = `[error: ${err.message}]`;
+      statusDot.className = 'dot error';
+      statusText.textContent = 'error';
+    }
+
+    document.getElementById('deleteBtn').disabled = false;
   });
 </script>
 </body>

@@ -97,7 +97,7 @@ def move_and_tag_file(filename: str, metadata: TrackMetadata) -> None:
             raise Exception(f"Failed to add ID3 tags: {e}")
 
         # Determine destination directory
-        file_dir = get_downloads_dir()
+        file_dir = get_downloads_dir() / metadata.artist / metadata.album
 
         # Create directory structure
         file_dir.mkdir(parents=True, exist_ok=True)

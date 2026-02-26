@@ -60,7 +60,7 @@ def main():
             continue
 
     if download_links:
-        download_dir = get_downloads_dir()
+        download_dir = get_downloads_dir() / metadata.artist / metadata.album
         print(f"Finished downloading to {download_dir}")
 
 if __name__ == "__main__":
