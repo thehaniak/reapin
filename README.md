@@ -5,11 +5,11 @@ A web-based music downloader and library manager with a modern, intuitive interf
 ## Features
 
 - **URL-Based Downloads**: Paste a URL and download music directly from the web
-- **Tree View Browsing**: 
+- **Tree View Browsing**:
   - **List Downloads**: View downloaded files organized in a tree structure with file counts
   - **List Imports**: View imported and organized music in your library
 - **Automated Music Import**: Automatically tag and organize downloaded music using Beets
-- **Clean Management**: Delete downloads to free up space
+- **Library Management**: Delete downloads or reset your entire music database
 - **Persistent Storage**: All data persists on your host filesystem via Docker volumes
 - **Streaming Output**: Real-time console output for download and import operations
 - **Dark Modern UI**: Clean, responsive web interface with real-time status indicators
@@ -54,7 +54,7 @@ A web-based music downloader and library manager with a modern, intuitive interf
 
 2. Build and start the container:
    ```bash
-   docker-compose up -d
+   docker-compose up -d --build
    ```
 
 3. Access the web interface:
@@ -81,7 +81,18 @@ A web-based music downloader and library manager with a modern, intuitive interf
 4. Watch the import console for any tagging conflicts or issues
 
 ### Cleaning Up
+
+**Delete Downloads**
 - Click **Delete Downloads** to remove all files from the downloads folder
+- Useful when you've imported everything and want to free up space
+- Requires confirmation before deletion
+
+**Delete Database**
+- Click **Delete Database** to reset your music library completely
+- This deletes the SQLite database file (`musiclibrary.db`), removing all library metadata
+- Use this when you want to start fresh with a clean library
+- Requires confirmation before deletion
+- Note: This does NOT delete your actual music files in the import directory, only the library metadata
 
 ## Configuration
 
@@ -106,7 +117,8 @@ The music library database is stored at `./reapin-data/musiclibrary.db` on your 
                ├─── Import (Beets) ────────────────┤
                ├─── List Downloads ────────────────┼──> FastAPI Backend
                ├─── List Imports ──────────────────┤
-               └─── Delete ────────────────────────┘
+               ├─── Delete Downloads ──────────────┤
+               └─── Delete Database ───────────────┘
                                     │
                     ┌───────────────┼───────────────┐
                     │               │               │
