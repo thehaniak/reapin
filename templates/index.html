@@ -195,7 +195,9 @@
       <button type="submit" id="runBtn">Download →</button>
     </div>
     <div class="button-row">
+      <button type="button" id="listBtn">List Downloads</button>
       <button type="button" id="importBtn">Import</button>
+      <button type="button" id="listImportsBtn">List Imports</button>
       <button type="button" id="deleteBtn">Delete Downloads</button>
     </div>
   </form>
@@ -276,6 +278,64 @@
     statusDot.className = 'dot done';
     statusText.textContent = 'finished';
     document.getElementById('importBtn').disabled = false;
+  });
+
+  document.getElementById('listBtn').addEventListener('click', async () => {
+    output.textContent = '';
+    terminalWrap.classList.add('visible');
+    document.getElementById('listBtn').disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'listing';
+
+    try {
+      const response = await fetch('/list', { method: 'POST' });
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        output.textContent = data.tree;
+        statusDot.className = 'dot done';
+        statusText.textContent = 'finished';
+      } else {
+        output.textContent = `[error: ${data.message}]`;
+        statusDot.className = 'dot error';
+        statusText.textContent = 'error';
+      }
+    } catch (err) {
+      output.textContent = `[error: ${err.message}]`;
+      statusDot.className = 'dot error';
+      statusText.textContent = 'error';
+    }
+
+    document.getElementById('listBtn').disabled = false;
+  });
+
+  document.getElementById('listImportsBtn').addEventListener('click', async () => {
+    output.textContent = '';
+    terminalWrap.classList.add('visible');
+    document.getElementById('listImportsBtn').disabled = true;
+    statusDot.className = 'dot';
+    statusText.textContent = 'listing';
+
+    try {
+      const response = await fetch('/list-imports', { method: 'POST' });
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        output.textContent = data.tree;
+        statusDot.className = 'dot done';
+        statusText.textContent = 'finished';
+      } else {
+        output.textContent = `[error: ${data.message}]`;
+        statusDot.className = 'dot error';
+        statusText.textContent = 'error';
+      }
+    } catch (err) {
+      output.textContent = `[error: ${err.message}]`;
+      statusDot.className = 'dot error';
+      statusText.textContent = 'error';
+    }
+
+    document.getElementById('listImportsBtn').disabled = false;
   });
 
   document.getElementById('deleteBtn').addEventListener('click', async () => {

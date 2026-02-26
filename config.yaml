@@ -1,3 +1,7 @@
 directory: /opt/reapin/import
-library: /opt/reapin/musiclibrary.db
-quiet_fallback: asis
+library: /opt/reapin/data/musiclibrary.db
+quiet: yes
+quiet_fallback: skip
+default_action: skip
+duplicate_action: skip
+none_rec_action: none

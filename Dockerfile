@@ -9,19 +9,20 @@ RUN apt-get update && apt-get install -y beets \
 # Install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install --no-cache-dir beets
 
 # Create volume directories
-RUN mkdir -p /opt/reapin/downloads /opt/reapin/import /opt/reapin/config/beets
+RUN mkdir -p /opt/reapin/downloads /opt/reapin/import /opt/reapin/config/beets /opt/reapin/data
+RUN touch /opt/reapin/data/musiclibrary.db
 
 # Copy app files
 COPY *.py .
 COPY downloader/ downloader/
 COPY templates/ templates/
 COPY config.yaml /opt/reapin/config/beets
+COPY reapin.conf /opt/reapin/config
 
 # Declare volumes
-VOLUME ["/opt/reapin/downloads", "/opt/reapin/import", "/opt/reapin/config"]
+VOLUME ["/opt/reapin", "/opt/reapin/downloads", "/opt/reapin/import", "/opt/reapin/config"]
 
 EXPOSE 5000
 
