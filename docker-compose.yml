@@ -2,12 +2,11 @@ services:
   reapin:
     build: .
     container_name: reapin
-    restart: unless-stopped
+    restart: ${RESTART_POLICY}
     ports:
-      - "5000:5000"
+      - "${PORT}:5000"
     volumes:
-      - ./reapin-data/downloads:/opt/reapin/downloads
-      - ./reapin-data/import:/opt/reapin/import
-      - ./reapin-data/data:/opt/reapin/data
-      - ./reapin.conf:/opt/reapin/config/reapin.conf
-      - ./config.yaml:/opt/reapin/config/beets/config.yaml
+      - ${HOST_DOWNLOADS_DIR}:/opt/reapin/downloads
+      - ${HOST_IMPORT_DIR}:/opt/reapin/import
+      - ${HOST_DATA_DIR}:/opt/reapin/data
+      - ${HOST_BEETS_CONFIG}:/opt/reapin/config/beets/config.yaml
