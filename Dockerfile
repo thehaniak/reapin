@@ -19,7 +19,7 @@ COPY *.py .
 COPY downloader/ downloader/
 COPY templates/ templates/
 COPY config.yaml /opt/reapin/config/beets
-COPY reapin.conf /opt/reapin/config
+#COPY reapin.conf /opt/reapin/config
 
 # Declare volumes
 VOLUME ["/opt/reapin", "/opt/reapin/downloads", "/opt/reapin/import", "/opt/reapin/config"]
