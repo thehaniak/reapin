@@ -63,6 +63,37 @@ def download_from_link(link: str) -> str:
     except IOError as e:
         raise Exception(f"Failed to write file: {e}")
 
+def download_cover_art(link: str, metadata: TrackMetadata) -> Path:
+    """Download album artwork as cover.jpg into the album's download directory."""
+    album_dir = get_downloads_dir() / metadata.artist / metadata.album
+    cover_path = album_dir / "cover.jpg"
+    temporary_path = None
+
+    try:
+        album_dir.mkdir(parents=True, exist_ok=True)
+
+        with requests.get(link, stream=True) as response:
+            response.raise_for_status()
+            with tempfile.NamedTemporaryFile(
+                dir=album_dir, suffix=".jpg", delete=False
+            ) as temporary_file:
+                temporary_path = Path(temporary_file.name)
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        temporary_file.write(chunk)
+
+        os.replace(temporary_path, cover_path)
+        return cover_path
+
+    except requests.RequestException as e:
+        if temporary_path and temporary_path.exists():
+            temporary_path.unlink()
+        raise Exception(f"Failed to download cover art: {e}")
+    except IOError as e:
+        if temporary_path and temporary_path.exists():
+            temporary_path.unlink()
+        raise Exception(f"Failed to save cover art: {e}")
+
 def move_and_tag_file(filename: str, metadata: TrackMetadata) -> None:
     """
     Add ID3 tags to the file and move it to the appropriate directory.

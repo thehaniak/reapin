@@ -69,6 +69,7 @@ A web-based music downloader and library manager with a modern, intuitive interf
 2. Paste it into the URL input field
 3. Click **Download →**
 4. Watch the real-time console output as the download progresses
+5. Bandcamp album downloads include the cover art as `cover.jpg` in the album folder
 
 ### Viewing Your Library
 - **List Downloads** - See all downloaded but not yet imported files

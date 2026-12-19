@@ -32,7 +32,7 @@ def main():
 
     # Extract audio links from bandcamp (you'll need to implement this)
     try:
-        download_links = bandcamp.extract_audio_links(args.link)
+        download_links, cover_art_url = bandcamp.extract_album_data(args.link)
     except Exception as e:
         print(f"Error parsing bandcamp site. {e}")
         return
@@ -42,6 +42,17 @@ def main():
         return
 
     print(f"Starting download. Found {len(download_links)} tracks...")
+
+    if cover_art_url:
+        try:
+            cover_path = downloader.download_cover_art(
+                cover_art_url, download_links[0][1]
+            )
+            print(f"Downloaded cover art to {cover_path}")
+        except Exception as e:
+            print(f"Error downloading cover art: {e}")
+    else:
+        print("No cover art found.")
 
     for link, metadata in download_links:
         try:

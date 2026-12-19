@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 
 import json
+import re
 import requests
 from bs4 import BeautifulSoup
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from dataclasses import dataclass
 
 @dataclass
@@ -16,15 +17,17 @@ class TrackMetadata:
     artist: str
     album: str
 
-def extract_audio_links(page_link: str) -> List[Tuple[str, TrackMetadata]]:
+def extract_album_data(
+    page_link: str,
+) -> Tuple[List[Tuple[str, TrackMetadata]], Optional[str]]:
     """
-    Extract audio download links and metadata from a Bandcamp page.
+    Extract audio download links, metadata, and cover art URL from a Bandcamp page.
 
     Args:
         page_link: URL of the Bandcamp page to scrape
 
     Returns:
-        List of tuples containing (download_url, track_metadata)
+        A tuple containing (download links with track metadata, cover art URL)
 
     Raises:
         requests.RequestException: If HTTP request fails
@@ -58,9 +61,38 @@ def extract_audio_links(page_link: str) -> List[Tuple[str, TrackMetadata]]:
         except json.JSONDecodeError as e:
             raise ValueError(f"Failed to parse JSON data: {e}")
 
-        # Extract artist and album information
+        # Extract artist, album, and cover art information
         artist = data.get('artist', '')
-        album_title = data.get('current', {}).get('title', '')
+        current = data.get('current', {})
+        album_title = current.get('title', '')
+
+        # Bandcamp links the default cover image to its full-size version.
+        cover_element = soup.find(id='tralbumArt')
+        if cover_element and cover_element.name == 'img':
+            cover_link = cover_element.find_parent('a', href=True)
+        else:
+            cover_link = cover_element.find('a', href=True) if cover_element else None
+        if cover_link:
+            cover_art_url = cover_link.get('href')
+        else:
+            cover_art_url = None
+
+        art_id = current.get('art_id') or data.get('art_id')
+        if not cover_art_url and art_id:
+            art_id = str(art_id)
+            if not art_id.startswith('a'):
+                art_id = f'a{int(art_id):010d}'
+            cover_art_url = f"https://f4.bcbits.com/img/{art_id}_10.jpg"
+        elif not cover_art_url:
+            image_element = soup.find('meta', {'property': 'og:image'})
+            if image_element:
+                cover_art_url = image_element.get('content')
+                if cover_art_url:
+                    cover_art_url = re.sub(
+                        r'_\d+(?=\.[a-zA-Z0-9]+(?:\?.*)?$)',
+                        '_10',
+                        cover_art_url,
+                    )
 
         # Extract track information
         trackinfo = data.get('trackinfo', [])
@@ -102,7 +134,7 @@ def extract_audio_links(page_link: str) -> List[Tuple[str, TrackMetadata]]:
         if not links:
             raise ValueError("No downloadable tracks found")
 
-        return links
+        return links, cover_art_url
 
     except requests.RequestException as e:
         raise Exception(f"Failed to fetch page: {e}")
@@ -110,6 +142,11 @@ def extract_audio_links(page_link: str) -> List[Tuple[str, TrackMetadata]]:
         raise Exception(f"Parsing failed: {e}")
     except Exception as e:
         raise Exception(f"Unexpected error during extraction: {e}")
+
+def extract_audio_links(page_link: str) -> List[Tuple[str, TrackMetadata]]:
+    """Extract audio download links and metadata from a Bandcamp page."""
+    links, _ = extract_album_data(page_link)
+    return links
 
 def extract_audio_links_alternative(page_link: str) -> List[Tuple[str, TrackMetadata]]:
     """

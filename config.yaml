@@ -13,3 +13,13 @@ import:
   match:
       ignored: missing_tracks unmatched_tracks
 
+plugins: fetchart embedart
+
+fetchart:
+  auto: yes
+  sources: filesystem *
+  filenames: cover front folder art album
+
+embedart:
+  auto: yes
+  
