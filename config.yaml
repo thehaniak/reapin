@@ -17,7 +17,9 @@ plugins: fetchart embedart
 
 fetchart:
   auto: yes
-  sources: filesystem *
+  sources:
+    - filesystem
+    - '*'
   filenames: cover front folder art album
 
 embedart:
